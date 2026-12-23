@@ -1,6 +1,11 @@
 package com.breno.nebulabroker.client;
 
+import com.breno.nebulabroker.dto.BrapiQuoteDTO;
+import com.breno.nebulabroker.dto.BrapiResponseDTO;
 import com.breno.nebulabroker.exception.BrapiException;
+import com.breno.nebulabroker.model.Stock;
+import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,7 +25,7 @@ public class BrapiClient {
         this.token = token;
     }
 
-    public String searchSymbol(String symbol) {
+    public Stock searchSymbol(String symbol) {
 
         try{
             HttpClient client = HttpClient.newHttpClient();
@@ -35,7 +40,7 @@ public class BrapiClient {
             if (response.statusCode() !=200){
                 throw new BrapiException("Status " + response.statusCode() + ": " + response.body());
             }
-            return response.body();
+            return parseStock(response.body(), symbol);
 
         } catch (IOException e) {
             throw new BrapiException("Falha na conexão com a API", e);
@@ -43,6 +48,27 @@ public class BrapiClient {
         }catch (InterruptedException e){
             Thread.currentThread().interrupt();
             throw new BrapiException("Consulta interrompida: " + symbol, e);
+        }
+    }
+
+    private Stock parseStock(String json, String symbol){
+
+        try {
+            Gson gson = new Gson();
+            BrapiResponseDTO quoteResponse = gson.fromJson(json, BrapiResponseDTO.class);
+
+            if(quoteResponse == null || quoteResponse.results() == null || quoteResponse.results().isEmpty()){
+                throw new BrapiException("Ação não encontrada: " + symbol);
+            }
+            BrapiQuoteDTO quote = quoteResponse.results().get(0);
+
+            if(quote.data() == null){
+                throw new BrapiException("API encontrou a ação, porém não detalhou nome e preço: " + symbol);
+            }
+
+            return new Stock(quote.symbol(), quote.data().shortName(),quote.data().longName(),quote.data().regularMarketPrice());
+        }catch (JsonSyntaxException e){
+            throw  new BrapiException("Resposta inválida da API: " + symbol, e);
         }
     }
 }

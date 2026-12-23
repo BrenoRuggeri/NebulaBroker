@@ -1,5 +1,7 @@
 package com.breno.nebulabroker.dto;
 
-public record BrapiQuoteDTO() {
+
+public record BrapiQuoteDTO(String symbol, BrapiQuoteDataDTO data) {
+
 
 }

@@ -76,6 +76,11 @@ public class Position {
         }
 
         this.quantity = this.quantity - quantity;
+    }
 
+    @Override
+    public String toString() {
+        return String.format(Locale.of("pt", "BR"), "%s | %d ações | Preço médio: R$ %,.2f",
+                symbol, quantity, averagePrice);
     }
 }

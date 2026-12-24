@@ -1,14 +1,13 @@
 package com.breno.nebulabroker.model;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class Wallet {
 
     private BigDecimal balance;
     private final Map<String, Position> positions = new HashMap<>();
+    private final List<Transaction> transactionList = new ArrayList<>();
 
     public Wallet(BigDecimal balance){
 
@@ -63,6 +62,9 @@ public class Wallet {
             position.buy(quantity,stock.getPrice());
         }
 
+        Transaction transaction = new Transaction(TransactionType.BUY, stock.getSymbol(),quantity,stock.getPrice());
+        transactionList.add(transaction);
+
         this.balance = this.balance.subtract(totalCost);
     }
 
@@ -88,9 +90,16 @@ public class Wallet {
         }
 
         this.balance = this.balance.add(totalValue);
+
+        Transaction transaction = new Transaction(TransactionType.SELL, stock.getSymbol(), quantity, stock.getPrice());
+        transactionList.add(transaction);
     }
 
     public Map<String, Position> getPositions() {
         return Collections.unmodifiableMap(positions);
+    }
+
+    public List<Transaction> getTransactions(){
+        return Collections.unmodifiableList(transactionList);
     }
 }

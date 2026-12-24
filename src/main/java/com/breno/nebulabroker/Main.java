@@ -1,10 +1,12 @@
 package com.breno.nebulabroker;
 
 import com.breno.nebulabroker.client.BrapiClient;
+import com.breno.nebulabroker.model.Client;
 import com.breno.nebulabroker.model.Position;
 import com.breno.nebulabroker.model.Stock;
 import com.breno.nebulabroker.model.Transaction;
 import com.breno.nebulabroker.model.Wallet;
+import com.breno.nebulabroker.service.BrokerService;
 import io.github.cdimascio.dotenv.Dotenv;
 
 import java.math.BigDecimal;
@@ -13,23 +15,26 @@ import java.util.Locale;
 public class Main {
 
     private static final BigDecimal INITIAL_BALANCE = new BigDecimal("10000");
+    private static final String SYMBOL = "ITUB4";
 
     static void main() {
 
         String token = Dotenv.load().get("BRAPI_TOKEN");
-        BrapiClient client = new BrapiClient(token);
+        BrapiClient brapiClient = new BrapiClient(token);
         Wallet wallet = new Wallet(INITIAL_BALANCE);
+        Client client = new Client("Breno", wallet);
+        BrokerService service = new BrokerService(brapiClient);
 
-        Stock stock = client.searchSymbol("ITUB4");
+        Stock stock = service.quote(SYMBOL);
         System.out.println("Cotação: " + stock);
 
-        wallet.buy(stock, 10);
+        service.buy(client, SYMBOL, 10);
         printWallet("Após comprar 10", wallet);
 
-        wallet.sell(stock, 3);
+        service.sell(client, SYMBOL, 3);
         printWallet("Após vender 3", wallet);
 
-        wallet.sell(stock, 7);
+        service.sell(client, SYMBOL, 7);
         printWallet("Após vender as 7 restantes", wallet);
 
         System.out.println("\nHistórico:");
